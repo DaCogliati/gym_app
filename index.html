@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheda palestra</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Palestra">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: asciutto, da quaderno di allenamento; numeri prima di tutto.
+   IDEA: la scheda cartacea della palestra, con il carico scritto grande a margine.
+   PICTURE: il registro di oggi (serie da compilare) e il grafico di progresso per esercizio.
+   COLOUR and TYPE: bianco, nero, rosso segnale per il carico da battere; Archivo largo 800 per i numeri.
+   LAYOUT: colonna unica larga 900px, schede a tab, righe-serie con kg e ripetizioni affiancate. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--pan:light-dark(#f4f4f2,#181818);--acc:light-dark(#d9001f,#ff4a5c);--ok:light-dark(#0a7a3d,#4cd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+header{border-top:6px solid var(--ink);padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-stretch:115%;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);font-size:14px}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin:8px 0 18px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:700 16px Archivo,sans-serif;padding:12px 6px;min-height:46px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px;border-width:1.5px}
+.btn.ghost{border-color:var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ex{border-top:2px solid var(--ink);padding:14px 0 18px}
+.exh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.exh h3{margin:0;font-size:20px;font-stretch:110%}
+.last{font-size:14px;color:var(--mut);margin:4px 0}
+.hint{font-size:14px;margin:6px 0 10px;padding:8px 10px;background:var(--pan);border-left:4px solid var(--acc);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hint.ok{border-color:var(--ok)}
+.sets{display:grid;gap:6px}
+.set{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.set .n{font-weight:800;color:var(--mut);text-align:center}
+.set label{position:relative}.set label span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.set input{width:100%;text-align:right;padding-right:38px;font-weight:700;font-variant-numeric:tabular-nums}
+.tog{min-width:44px;min-height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:800}
+.tog[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.x{min-width:40px;min-height:44px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.note{width:100%;margin-top:8px}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.msg{font-size:14px;color:var(--mut)}.msg.err{color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 0 20px}
+.card{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);text-align:left;cursor:pointer}
+.card[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.card b{display:block;font-size:14px}
+.big{font-size:26px;font-weight:800;font-stretch:115%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--ok);font-weight:700;font-size:13px}.dn{color:var(--acc);font-weight:700;font-size:13px}
+.fig{position:relative;min-height:300px;margin:10px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wk{margin:0 0 22px}.wk h2{font-size:22px;margin:0 0 6px;font-stretch:115%}
+.ses{border:1.5px solid var(--line);border-radius:8px;margin:0 0 8px}
+.ses summary{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700;min-height:44px}
+.ses .in{padding:0 14px 12px}
+.sl{font-variant-numeric:tabular-nums;white-space:normal}
+.f{color:var(--acc);font-weight:800}
+.empty{padding:30px 0;color:var(--mut)}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:20;padding:16px}
+.dlg>div{background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:18px;max-width:420px;width:100%}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:13px}.set{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr) auto auto;gap:4px}.big{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.ex{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Scheda palestra</h1><div class="sub" id="status">Caricamento dello storico…</div></div>
+</header>
+<nav role="tablist">
+  <button role="tab" id="t-log" aria-selected="true">Allenamento</button>
+  <button role="tab" id="t-prog" aria-selected="false">Progressi</button>
+  <button role="tab" id="t-hist" aria-selected="false">Storico</button>
+</nav>
+
+<section id="v-log">
+  <div class="row">
+    <label>Giorno <select id="day"><option value="mar">Martedì</option><option value="gio">Giovedì</option><option value="ven">Venerdì</option></select></label>
+    <label>Settimana <input id="week" type="number" min="1" max="99" style="width:5.5em"></label>
+    <span class="msg" id="editing"></span>
+  </div>
+  <p class="sub">Precompilato con i carichi dell'ultima volta. Il tasto <b>*</b> segna una serie a cedimento o con aiuto.</p>
+  <div id="exlist"></div>
+  <div class="row" style="margin-top:8px">
+    <input id="newex" list="exnames" placeholder="Aggiungi esercizio" style="flex:1">
+    <datalist id="exnames"></datalist>
+    <button class="btn sm" id="addex">Aggiungi</button>
+  </div>
+  <div class="bar">
+    <span class="msg" id="savemsg"></span>
+    <div class="row"><button class="btn ghost" id="reset">Ricomincia</button><button class="btn pri" id="save">Salva allenamento</button></div>
+  </div>
+</section>
+
+<section id="v-prog" class="hide">
+  <p class="sub">Carico massimo dalla prima all'ultima volta. Tocca un esercizio per il grafico.</p>
+  <div class="cards" id="cards"></div>
+  <div class="row"><strong id="ptitle"></strong><select id="metric" style="margin-left:auto"><option value="top">Carico massimo</option><option value="e1">1RM stimato (Epley)</option><option value="vol">Volume (kg × rip)</option></select></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Grafico progressi"></svg></div>
+  <div class="scroll"><table><thead><tr><th>Seduta</th><th>Serie (kg × rip)</th><th style="text-align:right">Max</th></tr></thead><tbody id="ptab"></tbody></table></div>
+</section>
+
+<section id="v-hist" class="hide">
+  <div class="hint ok" style="display:block"><b>Backup.</b> I dati stanno solo su questo telefono. Ogni tanto scarica un backup e tienilo al sicuro (mandatelo per email o su Drive).
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="exp">Scarica backup</button><button class="btn sm ghost" id="cpy">Copia backup</button><label class="btn sm ghost" style="display:inline-flex;align-items:center">Ripristina da file<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    <div class="msg" id="bkmsg"></div></div>
+  <div id="hist"></div></section>
+</div>
+<div class="dlg hide" id="dlg"><div><p id="dlgt" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dlgno">Annulla</button><button class="btn pri" id="dlgyes">Elimina</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS={mar:'Martedì',gio:'Giovedì',ven:'Venerdì'},DN={mar:1,gio:2,ven:3};
+const DB_STEP={'Lento avanti':2,'Alzate laterali':2,'Hammer curl':2,'French press':2.5};
+const fmt=n=>(Math.round(n*1000)/1000).toLocaleString('it-IT');
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+let S=[],db=null,draft=null,editId=null,sel=null;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const label=s=>`${DAYS[s.day]||s.day} · settimana ${s.week}${s.label?' ('+s.label+')':''}`;
+const short=s=>`S${s.week}${s.label?'b':''}`;
+const top=e=>Math.max(0,...e.s.map(x=>+x.kg||0));
+const e1=e=>Math.max(0,...e.s.map(x=>(+x.kg||0)*(1+(+x.r||0)/30)));
+const vol=e=>e.s.reduce((a,x)=>a+(+x.kg||0)*(+x.r||0),0);
+const setsTxt=e=>e.s.map(x=>`${fmt(+x.kg||0)}×${+x.r||0}${x.f?'*':''}`).join(', ');
+const sorted=()=>[...S].sort((a,b)=>a.ord-b.ord);
+const names=()=>[...new Set(sorted().flatMap(s=>s.ex.map(e=>e.n)))];
+function hist(n){return sorted().flatMap(s=>{const e=s.ex.find(x=>x.n===n);return e?[{s,e}]:[]})}
+function step(n,kg){
+  if(DB_STEP[n])return DB_STEP[n];
+  const w=[...new Set(hist(n).flatMap(h=>h.e.s.map(x=>+x.kg)))].sort((a,b)=>a-b);
+  const up=w.find(x=>x>kg);if(up)return up-kg;
+  const d=w.slice(1).map((x,i)=>x-w[i]).filter(x=>x>0).sort((a,b)=>a-b);
+  return d.length?d[Math.floor(d.length/2)]:2.5;
+}
+function advice(n,last){
+  if(!last||!last.s.length)return null;
+  const T=Math.max(...last.s.map(x=>+x.r||0)),tk=top(last),atTop=last.s.filter(x=>+x.kg===tk),good=atTop.filter(x=>(+x.r||0)>=T&&!x.f).length,need=Math.min(2,last.s.length);
+  if(good===atTop.length&&atTop.length>=need){const nk=Math.round((tk+step(n,tk))*1000)/1000;return{ok:true,kg:nk,t:`Hai chiuso tutte le serie a ${fmt(tk)} kg: prova ${fmt(nk)} kg × ${T}.`}}
+  if(good===atTop.length)return{ok:false,t:`A ${fmt(tk)} kg ne hai chiusa ${atTop.length}: oggi prova ${need} serie da ${T} a quel carico.`};
+  return{ok:false,t:`Resta a ${fmt(tk)} kg e punta a chiudere ${atTop.length>1?atTop.length+' serie':'la serie'} da ${T} senza aiuto.`};
+}
+function lastFor(n,beforeOrd){const h=hist(n).filter(x=>beforeOrd==null||x.s.ord<beforeOrd);return h.length?h[h.length-1]:null}
+function newDraft(day){
+  const ss=sorted(),prev=[...ss].reverse().find(s=>s.day===day);
+  const week=ss.length?Math.max(...ss.map(s=>s.week))+(ss.some(s=>s.week===Math.max(...ss.map(s=>s.week))&&s.day===day)?1:0):1;
+  return{day,week,ex:prev?prev.ex.map(e=>({n:e.n,s:e.s.map(x=>({kg:x.kg,r:x.r,f:false})),note:''})):[]};
+}
+function saveDraft(){if(!editId)store.set('gym-draft',draft)}
+function renderLog(){
+  $('day').value=draft.day;$('week').value=draft.week;
+  $('editing').textContent=editId?'Stai modificando una seduta salvata':'';
+  $('exnames').innerHTML=names().map(n=>`<option value="${esc(n)}">`).join('');
+  const ord=draft.week*10+DN[draft.day];
+  $('exlist').innerHTML=draft.ex.length?draft.ex.map((e,i)=>{
+    const l=lastFor(e.n,editId?ord:null),a=advice(e.n,l&&l.e);
+    return `<div class="ex" data-i="${i}"><div class="exh"><h3>${esc(e.n)}</h3><button class="btn sm ghost" data-act="delex">Togli</button></div>
+    ${l?`<div class="last">Ultima volta (${esc(short(l.s))}): <span class="sl">${esc(setsTxt(l.e))}</span>${l.e.note?' · '+esc(l.e.note):''}</div>`:'<div class="last">Esercizio nuovo</div>'}
+    ${a?`<div class="hint ${a.ok?'ok':''}"><span>${esc(a.t)}</span>${a.ok?`<button class="btn sm" data-act="apply" data-kg="${a.kg}">Usa ${esc(fmt(a.kg))} kg</button>`:''}</div>`:''}
+    <div class="sets">${e.s.map((x,j)=>`<div class="set" data-j="${j}"><span class="n">${j+1}</span>
+      <label><input inputmode="decimal" data-k="kg" value="${esc(x.kg)}" aria-label="Chili serie ${j+1}"><span>kg</span></label>
+      <label><input inputmode="numeric" data-k="r" value="${esc(x.r)}" aria-label="Ripetizioni serie ${j+1}"><span>rip</span></label>
+      <button class="tog" data-act="flag" aria-pressed="${!!x.f}" title="Cedimento o aiuto">*</button>
+      <button class="x" data-act="delset" aria-label="Togli serie">×</button></div>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="addset">+ Serie</button></div>
+    <input class="note" data-k="note" placeholder="Note (esecuzione, altezza sedile…)" value="${esc(e.note)}"></div>`}).join('')
+    :`<p class="empty">Nessun esercizio. Aggiungine uno qui sotto.</p>`;
+}
+$('exlist').addEventListener('input',ev=>{
+  const t=ev.target,ex=t.closest('.ex');if(!ex)return;const e=draft.ex[+ex.dataset.i];
+  if(t.dataset.k==='note')e.note=t.value;else{const s=e.s[+t.closest('.set').dataset.j];s[t.dataset.k]=t.value}
+  saveDraft();
+});
+$('exlist').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;const i=+b.closest('.ex').dataset.i,e=draft.ex[i],st=b.closest('.set'),j=st?+st.dataset.j:-1;
+  ({flag(){e.s[j].f=!e.s[j].f},delset(){e.s.splice(j,1)},addset(){const l=e.s[e.s.length-1]||{kg:'',r:''};e.s.push({kg:l.kg,r:l.r,f:false})},
+    delex(){draft.ex.splice(i,1)},apply(){const k=+b.dataset.kg;e.s.forEach(x=>{x.kg=k})}})[b.dataset.act]();
+  saveDraft();renderLog();
+});
+$('addex').onclick=()=>{const n=$('newex').value.trim();if(!n)return;const l=lastFor(n);draft.ex.push({n,s:l?l.e.s.map(x=>({kg:x.kg,r:x.r,f:false})):[{kg:'',r:''}],note:''});$('newex').value='';saveDraft();renderLog()};
+$('day').onchange=()=>{if(editId){draft.day=$('day').value;renderLog();return}draft=newDraft($('day').value);saveDraft();renderLog()};
+$('week').onchange=()=>{draft.week=parseInt($('week').value)||draft.week;saveDraft()};
+$('reset').onclick=()=>{editId=null;draft=newDraft(draft.day);saveDraft();$('savemsg').textContent='';renderLog()};
+$('save').onclick=async()=>{
+  const ex=draft.ex.map(e=>({n:e.n,note:e.note||'',s:e.s.map(x=>({kg:num(x.kg),r:parseInt(x.r),f:!!x.f})).filter(x=>x.kg!=null&&x.r>0)})).filter(e=>e.s.length);
+  if(!ex.length){msg('Inserisci almeno una serie con chili e ripetizioni.',1);return}
+  const w=+draft.week,d=draft.day;let id=editId||`w${String(w).padStart(2,'0')}-${d}`,lab='';
+  const old=editId&&S.find(s=>s.id===editId);
+  if(!editId&&S.some(s=>s.id===id)){id+='-'+Date.now().toString(36);lab='bis'}
+  const t=new Date(),date=old?old.date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  const doc={id,week:w,day:d,ord:w*10+DN[d]+(lab||(old&&old.label)?0.5:0),label:old?old.label:lab,date,ex};
+  
+  $('save').disabled=true;msg('Salvataggio…');
+  try{await db.collection('sessions').doc(id).set(doc);msg(`Salvato: ${label(doc)}.`);editId=null;draft=newDraft(d);store.set('gym-draft',null);renderLog()}
+  catch(e){msg(e&&e.code==='quota_exceeded'?'Memoria del telefono piena: scarica un backup ed elimina qualche seduta vecchia.':'Salvataggio non riuscito, riprova.',1)}
+  $('save').disabled=false;
+};
+function msg(t,err){$('savemsg').textContent=t;$('savemsg').className='msg'+(err?' err':'')}
+
+function renderProg(){
+  const ns=names();if(!ns.length){$('cards').innerHTML='<p class="empty">Ancora nessun dato.</p>';return}
+  if(!sel||!ns.includes(sel))sel=ns.includes('Panca piana bilanciere')?'Panca piana bilanciere':ns[0];
+  $('cards').innerHTML=ns.map(n=>{const h=hist(n),a=top(h[0].e),b=top(h[h.length-1].e),d=b-a;
+    return `<button class="card" data-n="${esc(n)}" aria-pressed="${n===sel}"><b>${esc(n)}</b><span class="big">${esc(fmt(b))} kg</span>
+    <div class="${d>=0?'up':'dn'}">${h.length>1?`${d>=0?'+':''}${esc(fmt(d))} kg da ${esc(fmt(a))}`:'una seduta'} · ${h.length} sedute</div></button>`}).join('');
+  $('ptitle').textContent=sel;
+  const h=hist(sel);
+  $('ptab').innerHTML=[...h].reverse().map(x=>`<tr><td>${esc(short(x.s))} ${esc((DAYS[x.s.day]||'').slice(0,3))}</td><td>${esc(setsTxt(x.e))}${x.e.note?`<div class="sub">${esc(x.e.note)}</div>`:''}</td><td class="num">${esc(fmt(top(x.e)))} kg</td></tr>`).join('');
+  draw();
+}
+$('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c){sel=c.dataset.n;renderProg()}});
+$('metric').onchange=()=>draw();
+const svg=$('chart');
+function draw(){
+  if(!sel||$('v-prog').classList.contains('hide'))return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const m=$('metric').value,f={top,e1,vol}[m],h=hist(sel),pts=h.map(x=>({l:short(x.s),v:f(x.e),fl:x.e.s.some(s=>s.f)}));
+  const narrow=W<520,L=narrow?40:54,R=16,T=20,B=34;
+  let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));const pad=(hi-lo)*.15||Math.max(hi*.1,1);lo=Math.max(0,lo-pad);hi+=pad;
+  const X=i=>L+(pts.length<2?(W-L-R)/2:i*(W-L-R)/(pts.length-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const ticks=[0,1,2,3,4].map(k=>lo+(hi-lo)*k/4);
+  const every=Math.ceil(pts.length/(narrow?6:12));
+  svg.innerHTML=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${esc(fmt(Math.round(t*10)/10))}</text>`).join('')
+   +`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`
+   +pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${i===pts.length-1?6:4}" fill="${i===pts.length-1?'var(--acc)':'var(--bg)'}" stroke="${i===pts.length-1?'var(--acc)':'var(--ink)'}" stroke-width="2"><title>${esc(p.l)}: ${esc(fmt(Math.round(p.v*10)/10))}${p.fl?' (con serie a cedimento)':''}</title></circle>`
+     +(i%every===0||i===pts.length-1?`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(p.l)}</text>`:'')).join('')
+   +(pts.length?`<text x="${Math.min(X(pts.length-1),W-R-4)}" y="${Y(pts[pts.length-1].v)-12}" text-anchor="end" font-size="14" font-weight="800" fill="var(--acc)">${esc(fmt(Math.round(pts[pts.length-1].v*10)/10))}${m==='vol'?'':' kg'}</text>`:'');
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function renderHist(){
+  const ss=sorted().reverse();if(!ss.length){$('hist').innerHTML='<p class="empty">Nessuna seduta salvata.</p>';return}
+  const wk=[...new Set(ss.map(s=>s.week))];
+  $('hist').innerHTML=wk.map(w=>`<div class="wk"><h2>Settimana ${esc(w)}</h2>${ss.filter(s=>s.week===w).map(s=>`<details class="ses"><summary><span>${esc(DAYS[s.day]||s.day)}${s.label?' ('+esc(s.label)+')':''}</span><span class="sub">${esc(s.ex.length)} esercizi${s.date?' · '+esc(s.date.split('-').reverse().join('/')):''}</span></summary><div class="in">
+   <table class="stack"><thead><tr><th>Esercizio</th><th>Serie</th></tr></thead><tbody>${s.ex.map(e=>`<tr><td>${esc(e.n)}</td><td class="sl">${esc(setsTxt(e))}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}</td></tr>`).join('')}</tbody></table>
+   <div class="row" style="margin-top:10px"><button class="btn sm" data-ed="${esc(s.id)}">Modifica</button><button class="btn sm ghost" data-del="${esc(s.id)}">Elimina</button></div></div></details>`).join('')}</div>`).join('');
+}
+$('hist').addEventListener('click',ev=>{
+  const e=ev.target.closest('[data-ed]'),d=ev.target.closest('[data-del]');
+  if(e){const s=S.find(x=>x.id===e.dataset.ed);if(!s)return;editId=s.id;draft={day:s.day,week:s.week,ex:s.ex.map(x=>({n:x.n,note:x.note||'',s:x.s.map(y=>({...y}))}))};show('log');renderLog();window.scrollTo(0,0)}
+  if(d){const s=S.find(x=>x.id===d.dataset.del);if(!s)return;$('dlgt').textContent=`Eliminare ${label(s)}? Non si può annullare.`;$('dlg').classList.remove('hide');
+    $('dlgyes').onclick=async()=>{$('dlg').classList.add('hide');try{await db.collection('sessions').doc(s.id).delete()}catch(er){$('status').textContent='Eliminazione non riuscita.'}}}
+});
+$('dlgno').onclick=()=>$('dlg').classList.add('hide');
+
+const views=['log','prog','hist'];
+function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('hide',x!==v);$('t-'+x).setAttribute('aria-selected',x===v)});if(v==='prog')renderProg();if(v==='hist')renderHist();if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch(e){}}
+views.forEach(v=>$('t-'+v).onclick=()=>show(v));
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views.includes(v))show(v)});
+
+function setData(docs){
+  S=docs.filter(d=>d&&Array.isArray(d.ex)&&d.week!=null).map(d=>({...d,ord:+d.ord||(+d.week*10+(DN[d.day]||0))}));
+  const ws=S.map(s=>s.week);
+  $('status').textContent=S.length?`${S.length} sedute registrate · settimane ${Math.min(...ws)}–${Math.max(...ws)}`:'Nessuna seduta ancora';
+  if(!draft){const sv=store.get('gym-draft');draft=sv&&sv.ex?sv:newDraft(nextDay())}
+  if(!$('v-log').classList.contains('hide')&&!document.activeElement.closest?.('#exlist'))renderLog();
+  if(!$('v-prog').classList.contains('hide'))renderProg();
+  if(!$('v-hist').classList.contains('hide'))renderHist();
+}
+function nextDay(){const l=sorted().pop();return l?{mar:'gio',gio:'ven',ven:'mar'}[l.day]||'mar':'mar'}
+draft=null;
+const v0=location.hash.slice(1);show(views.includes(v0)?v0:'log');
+const SEED=[{"id":"w02-gio","week":2,"day":"gio","ord":22,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":10,"r":6,"f":false},{"kg":12,"r":6,"f":false},{"kg":14,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6,"r":8,"f":false},{"kg":6,"r":8,"f":false},{"kg":6,"r":8,"f":false}],"note":"migliorata esecuzione"},{"n":"Alzate laterali","s":[{"kg":8,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":8,"r":8,"f":false}],"note":""},{"n":"Hammer curl","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":10,"r":6,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":20,"r":8,"f":false},{"kg":20,"r":6,"f":false},{"kg":15,"r":8,"f":false}],"note":"meglio 15 fatti bene"},{"n":"Push down tricipiti","s":[{"kg":12,"r":10,"f":false},{"kg":15.5,"r":10,"f":false},{"kg":19,"r":10,"f":false}],"note":"ne ho per 3x8 da 19 kg"},{"n":"French press","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":10,"f":false},{"kg":10,"r":10,"f":false}],"note":""}]},{"id":"w03-mar","week":3,"day":"mar","ord":31,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":40,"r":6,"f":false},{"kg":45,"r":6,"f":false},{"kg":45,"r":6,"f":false},{"kg":45,"r":6,"f":false}],"note":"si può alzare"},{"n":"Croci cavi alti","s":[{"kg":11.75,"r":8,"f":false},{"kg":13.75,"r":8,"f":false},{"kg":14.55,"r":8,"f":false}],"note":""},{"n":"Pulley con triangolo","s":[{"kg":43.5,"r":8,"f":false},{"kg":47,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Lat machine","s":[{"kg":43.5,"r":8,"f":false},{"kg":47,"r":8,"f":false},{"kg":47,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false}],"note":""}]},{"id":"w03-gio","week":3,"day":"gio","ord":32,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":14,"r":6,"f":false},{"kg":14,"r":6,"f":false},{"kg":14,"r":6,"f":false},{"kg":16,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6,"r":8,"f":false},{"kg":6,"r":8,"f":false},{"kg":6,"r":8,"f":false}],"note":"migliorata esecuzione"},{"n":"Alzate laterali","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false}],"note":""},{"n":"Hammer curl","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":10,"r":6,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":16.25,"r":8,"f":false},{"kg":17.5,"r":8,"f":false},{"kg":17.5,"r":8,"f":false},{"kg":18.75,"r":8,"f":false}],"note":"altezza 5"},{"n":"Push down tricipiti","s":[{"kg":20,"r":8,"f":false},{"kg":21.75,"r":8,"f":false},{"kg":21.75,"r":8,"f":false}],"note":""},{"n":"French press","s":[{"kg":10,"r":8,"f":false},{"kg":15,"r":8,"f":false},{"kg":15,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w04-mar","week":4,"day":"mar","ord":41,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":45,"r":6,"f":false},{"kg":50,"r":6,"f":false},{"kg":50,"r":6,"f":false}],"note":""},{"n":"Croci cavi alti","s":[{"kg":13.5,"r":8,"f":false},{"kg":13.5,"r":8,"f":false},{"kg":14.375,"r":8,"f":false}],"note":"da rivedere esecuzione"},{"n":"Lat machine cavo singolo","s":[{"kg":40,"r":8,"f":false},{"kg":46,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Pulley doppio cavo","s":[{"kg":23.5,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":8,"r":8,"f":false},{"kg":8,"r":8,"f":false},{"kg":10,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":42.5,"r":8,"f":false},{"kg":47.5,"r":8,"f":false},{"kg":50,"r":7,"f":true}],"note":""}]},{"id":"w04-gio","week":4,"day":"gio","ord":42,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":14,"r":6,"f":false},{"kg":14,"r":6,"f":false},{"kg":16,"r":6,"f":false},{"kg":16,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6.25,"r":8,"f":false},{"kg":6.85,"r":8,"f":false},{"kg":6.85,"r":8,"f":false}],"note":"migliorata esecuzione"},{"n":"Alzate laterali","s":[{"kg":10,"r":8,"f":false},{"kg":10,"r":8,"f":false},{"kg":13,"r":8,"f":false}],"note":""},{"n":"Hammer curl","s":[{"kg":10,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":17.5,"r":8,"f":false},{"kg":20,"r":8,"f":false},{"kg":22.5,"r":8,"f":false}],"note":"altezza 5"},{"n":"Push down tricipiti","s":[{"kg":21.75,"r":8,"f":false},{"kg":21.75,"r":8,"f":false},{"kg":21.75,"r":8,"f":false}],"note":""},{"n":"French press","s":[{"kg":10,"r":8,"f":false},{"kg":15,"r":8,"f":false},{"kg":15,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w04-ven","week":4,"day":"ven","ord":43,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":50,"r":8,"f":false},{"kg":50,"r":8,"f":false},{"kg":52.5,"r":7,"f":false},{"kg":50,"r":6,"f":false}],"note":""},{"n":"Pec fly","s":[{"kg":52.5,"r":8,"f":false},{"kg":55,"r":8,"f":false},{"kg":55,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":""},{"n":"T-bar 1","s":[{"kg":45,"r":6,"f":false},{"kg":45,"r":6,"f":false},{"kg":45,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":40,"r":6,"f":false},{"kg":40,"r":6,"f":false},{"kg":40,"r":6,"f":false}],"note":""},{"n":"Pulley presa larga","s":[{"kg":43.5,"r":10,"f":false},{"kg":43.5,"r":10,"f":false},{"kg":43.5,"r":10,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":10,"r":10,"f":false},{"kg":10,"r":10,"f":false},{"kg":10,"r":10,"f":false}],"note":""}]},{"id":"w04-mar-b","week":4,"day":"mar","ord":41.5,"label":"bis","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":50,"r":6,"f":false},{"kg":52.5,"r":6,"f":false},{"kg":55,"r":5,"f":false}],"note":""},{"n":"Croci cavi alti","s":[{"kg":13.5,"r":10,"f":false},{"kg":14.375,"r":10,"f":false},{"kg":15.25,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo doppio","s":[{"kg":25.25,"r":8,"f":false},{"kg":23.5,"r":8,"f":false},{"kg":23.5,"r":8,"f":false}],"note":""},{"n":"Pulley doppio cavo","s":[{"kg":23.5,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":8,"r":8,"f":false},{"kg":8,"r":8,"f":false},{"kg":10,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":47.5,"r":8,"f":false},{"kg":50,"r":8,"f":false},{"kg":52.5,"r":7,"f":true}],"note":""}]},{"id":"w05-mar","week":5,"day":"mar","ord":51,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":55,"r":6,"f":false},{"kg":55,"r":6,"f":false},{"kg":55,"r":4,"f":false}],"note":""},{"n":"Croci cavi alti","s":[{"kg":14.375,"r":8,"f":false},{"kg":14.375,"r":8,"f":false},{"kg":15.25,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo singolo","s":[{"kg":20,"r":8,"f":false},{"kg":23.5,"r":8,"f":false},{"kg":25.25,"r":8,"f":false}],"note":""},{"n":"Pulley doppio cavo","s":[{"kg":50.5,"r":8,"f":false},{"kg":50.5,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":10,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":47.5,"r":8,"f":false},{"kg":50,"r":8,"f":false},{"kg":52.5,"r":7,"f":true}],"note":""}]},{"id":"w05-gio","week":5,"day":"gio","ord":52,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":14,"r":6,"f":false},{"kg":16,"r":6,"f":false},{"kg":16,"r":6,"f":false},{"kg":16,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6.85,"r":8,"f":false},{"kg":6.85,"r":8,"f":false},{"kg":6.85,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":"ultime rep migliorabili"},{"n":"Hammer curl","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":22.5,"r":8,"f":false},{"kg":22.5,"r":8,"f":false},{"kg":22.5,"r":8,"f":false}],"note":"altezza 5"},{"n":"Push down tricipiti","s":[{"kg":21.75,"r":8,"f":false},{"kg":23.5,"r":8,"f":false},{"kg":23.5,"r":8,"f":false}],"note":""},{"n":"French press","s":[{"kg":15,"r":8,"f":false},{"kg":15,"r":8,"f":false},{"kg":15,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w05-ven","week":5,"day":"ven","ord":53,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":50,"r":8,"f":false},{"kg":52.5,"r":8,"f":false},{"kg":52.5,"r":8,"f":false}],"note":""},{"n":"Pec fly","s":[{"kg":57.5,"r":8,"f":false},{"kg":57.5,"r":8,"f":false},{"kg":60,"r":8,"f":false}],"note":""},{"n":"T-bar 1","s":[{"kg":47.5,"r":6,"f":false},{"kg":47.5,"r":6,"f":false},{"kg":47.5,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":42.5,"r":6,"f":false},{"kg":40,"r":6,"f":false},{"kg":35,"r":6,"f":false}],"note":"ridotto per squeezare alla fine"},{"n":"Pulley presa larga","s":[{"kg":47,"r":8,"f":false},{"kg":47,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":10,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""}]},{"id":"w06-mar","week":6,"day":"mar","ord":61,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":55,"r":6,"f":false},{"kg":55,"r":6,"f":false},{"kg":55,"r":6,"f":false}],"note":""},{"n":"Croci cavi alti","s":[{"kg":15.25,"r":8,"f":false},{"kg":17,"r":8,"f":false},{"kg":17,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo singolo","s":[{"kg":54,"r":8,"f":false},{"kg":50.5,"r":8,"f":false},{"kg":47,"r":8,"f":false}],"note":""},{"n":"Pulley cavo singolo","s":[{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":"ultime 2 chiuse non benissimo"},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":57.5,"r":8,"f":false},{"kg":50,"r":8,"f":false},{"kg":52.5,"r":7,"f":true}],"note":""}]},{"id":"w06-gio","week":6,"day":"gio","ord":62,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":16,"r":6,"f":false},{"kg":16,"r":6,"f":false},{"kg":18,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6.85,"r":8,"f":false},{"kg":7.75,"r":8,"f":false},{"kg":7.75,"r":8,"f":false}],"note":"col destro soffro di più"},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Hammer curl","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":25,"r":8,"f":false},{"kg":25,"r":5,"f":false},{"kg":22.5,"r":8,"f":false}],"note":"altezza 5"},{"n":"Push down tricipiti","s":[{"kg":23.5,"r":8,"f":false},{"kg":23.5,"r":8,"f":false},{"kg":25.25,"r":8,"f":false}],"note":""},{"n":"French press","s":[{"kg":15,"r":8,"f":false},{"kg":17.5,"r":8,"f":false},{"kg":17.5,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w06-ven","week":6,"day":"ven","ord":63,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":52.5,"r":8,"f":false},{"kg":52.5,"r":8,"f":false},{"kg":55,"r":5,"f":true}],"note":""},{"n":"Pec fly","s":[{"kg":60,"r":8,"f":false},{"kg":62.5,"r":8,"f":false},{"kg":65,"r":8,"f":false}],"note":""},{"n":"T-bar 1","s":[{"kg":47.5,"r":6,"f":false},{"kg":47.5,"r":6,"f":false},{"kg":47.5,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":35,"r":6,"f":false},{"kg":37.5,"r":6,"f":false},{"kg":37.5,"r":6,"f":false}],"note":""},{"n":"Pulley presa larga","s":[{"kg":50.5,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false}],"note":""}]},{"id":"w07-mar","week":7,"day":"mar","ord":71,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":50,"r":6,"f":false},{"kg":57.5,"r":6,"f":false},{"kg":57.5,"r":6,"f":true}],"note":"ultima con spot"},{"n":"Croci cavi alti","s":[{"kg":17,"r":8,"f":false},{"kg":17,"r":8,"f":false},{"kg":17,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo singolo","s":[{"kg":47,"r":8,"f":false},{"kg":47,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Pulley cavo singolo","s":[{"kg":57.5,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":55,"r":8,"f":false},{"kg":55,"r":8,"f":false},{"kg":55,"r":8,"f":false}],"note":""}]},{"id":"w07-gio","week":7,"day":"gio","ord":72,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":18,"r":6,"f":false},{"kg":18,"r":6,"f":false},{"kg":20,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":6.85,"r":8,"f":false},{"kg":7.75,"r":8,"f":false},{"kg":7.75,"r":8,"f":false}],"note":"col destro soffro di più"},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":14,"r":8,"f":false},{"kg":14,"r":6,"f":true}],"note":""},{"n":"Hammer curl","s":[{"kg":14,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false}],"note":""},{"n":"Scott machine","s":[{"kg":22.5,"r":8,"f":false},{"kg":22.5,"r":8,"f":false},{"kg":25,"r":7,"f":true}],"note":"altezza 5"},{"n":"Push down tricipiti","s":[{"kg":26,"r":8,"f":false},{"kg":25.25,"r":8,"f":false},{"kg":25.25,"r":8,"f":false}],"note":"ultime non chiuse benissimo"},{"n":"French press","s":[{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w07-ven","week":7,"day":"ven","ord":73,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":52.5,"r":8,"f":false},{"kg":52.5,"r":8,"f":false},{"kg":55,"r":5,"f":true}],"note":""},{"n":"Pec fly","s":[{"kg":62.5,"r":8,"f":false},{"kg":65,"r":8,"f":false},{"kg":65,"r":7,"f":true}],"note":""},{"n":"T-bar 1","s":[{"kg":50,"r":6,"f":false},{"kg":50,"r":6,"f":false},{"kg":50,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":40,"r":6,"f":false},{"kg":40,"r":6,"f":false},{"kg":40,"r":6,"f":false}],"note":""},{"n":"Pulley presa larga","s":[{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false}],"note":""}]},{"id":"w08-mar","week":8,"day":"mar","ord":81,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":57.5,"r":6,"f":false},{"kg":60,"r":6,"f":false},{"kg":62.5,"r":4,"f":true}],"note":"ultima con spot"},{"n":"Croci cavi alti","s":[{"kg":17,"r":8,"f":false},{"kg":17.875,"r":8,"f":false},{"kg":18.75,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo singolo","s":[{"kg":50.5,"r":8,"f":false},{"kg":50.5,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":""},{"n":"Pulley cavo singolo","s":[{"kg":57.5,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":14,"r":8,"f":false},{"kg":14,"r":8,"f":false},{"kg":14,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":55,"r":8,"f":false},{"kg":57.5,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":""}]},{"id":"w08-gio","week":8,"day":"gio","ord":82,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":18,"r":6,"f":false},{"kg":18,"r":6,"f":false},{"kg":20,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":7.5,"r":8,"f":false},{"kg":6.825,"r":8,"f":false},{"kg":6.25,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":14,"r":8,"f":false},{"kg":14,"r":6,"f":true}],"note":""},{"n":"Hammer curl","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":7,"f":true}],"note":""},{"n":"Scott machine","s":[{"kg":22.5,"r":8,"f":false},{"kg":25,"r":8,"f":false},{"kg":26.25,"r":7,"f":true}],"note":""},{"n":"Push down tricipiti","s":[{"kg":25.25,"r":6,"f":false},{"kg":23.5,"r":8,"f":false},{"kg":23.5,"r":8,"f":false}],"note":"ultime non chiuse benissimo"},{"n":"French press","s":[{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w08-ven","week":8,"day":"ven","ord":83,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":52.5,"r":8,"f":false},{"kg":55,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":""},{"n":"Pec fly","s":[{"kg":62.5,"r":8,"f":false},{"kg":65,"r":8,"f":false},{"kg":65,"r":7,"f":true}],"note":""},{"n":"T-bar 1","s":[{"kg":50,"r":6,"f":false},{"kg":50,"r":6,"f":false},{"kg":52.5,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":30,"r":6,"f":false},{"kg":42.5,"r":6,"f":false},{"kg":40,"r":6,"f":false},{"kg":32.5,"r":6,"f":false}],"note":""},{"n":"Pulley presa larga doppio cavo","s":[{"kg":23.5,"r":8,"f":false},{"kg":27,"r":8,"f":false},{"kg":27,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false}],"note":""}]},{"id":"w09-mar","week":9,"day":"mar","ord":91,"label":"","date":"","ex":[{"n":"Panca piana bilanciere","s":[{"kg":60,"r":6,"f":false},{"kg":62.5,"r":6,"f":false},{"kg":62.5,"r":6,"f":true}],"note":"ultima con spot"},{"n":"Croci cavi alti","s":[{"kg":18.75,"r":8,"f":false},{"kg":18.75,"r":8,"f":false},{"kg":21.25,"r":8,"f":false}],"note":""},{"n":"Lat machine cavo singolo","s":[{"kg":27,"r":8,"f":false},{"kg":25.25,"r":8,"f":false},{"kg":25.25,"r":8,"f":false}],"note":""},{"n":"Pulley cavo singolo","s":[{"kg":54,"r":8,"f":false},{"kg":54,"r":8,"f":false},{"kg":50.5,"r":8,"f":false}],"note":"ultima a 50.5 per sentirlo meglio"},{"n":"Alzate laterali","s":[{"kg":14,"r":8,"f":false},{"kg":14,"r":8,"f":false},{"kg":14,"r":8,"f":false}],"note":""},{"n":"Rear delt","s":[{"kg":57.5,"r":8,"f":false},{"kg":57.5,"r":8,"f":false},{"kg":57.5,"r":8,"f":false}],"note":""}]},{"id":"w09-gio","week":9,"day":"gio","ord":92,"label":"","date":"","ex":[{"n":"Lento avanti","s":[{"kg":18,"r":6,"f":false},{"kg":18,"r":6,"f":false},{"kg":20,"r":6,"f":false}],"note":""},{"n":"Alzate laterali cavo basso","s":[{"kg":4.4,"r":8,"f":false},{"kg":6.25,"r":8,"f":false},{"kg":6.875,"r":8,"f":false},{"kg":6.875,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":8,"f":false},{"kg":14,"r":8,"f":false},{"kg":14,"r":6,"f":true}],"note":""},{"n":"Hammer curl","s":[{"kg":12,"r":8,"f":false},{"kg":12,"r":8,"f":false},{"kg":12,"r":7,"f":true}],"note":""},{"n":"Scott machine","s":[{"kg":25,"r":8,"f":false},{"kg":30,"r":8,"f":false},{"kg":27.5,"r":7,"f":true}],"note":""},{"n":"Push down tricipiti","s":[{"kg":22.5,"r":8,"f":false},{"kg":22.5,"r":8,"f":false},{"kg":22.5,"r":8,"f":false}],"note":""},{"n":"French press","s":[{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false},{"kg":20,"r":8,"f":false}],"note":"solo pesi"}]},{"id":"w09-ven","week":9,"day":"ven","ord":93,"label":"","date":"","ex":[{"n":"Chest press","s":[{"kg":57.5,"r":8,"f":false},{"kg":50,"r":8,"f":false},{"kg":52.5,"r":8,"f":false}],"note":"sotto a 1"},{"n":"Pec fly","s":[{"kg":65,"r":8,"f":false},{"kg":65,"r":8,"f":false},{"kg":62.5,"r":8,"f":false}],"note":""},{"n":"T-bar 1","s":[{"kg":50,"r":6,"f":false},{"kg":52.5,"r":6,"f":false},{"kg":52.5,"r":6,"f":false}],"note":""},{"n":"T-bar 2","s":[{"kg":32.5,"r":6,"f":false},{"kg":35,"r":6,"f":false},{"kg":37.5,"r":6,"f":false},{"kg":40,"r":6,"f":false}],"note":""},{"n":"Pulley presa larga doppio cavo","s":[{"kg":23.5,"r":8,"f":false},{"kg":27,"r":8,"f":false},{"kg":27,"r":8,"f":false}],"note":""},{"n":"Alzate laterali","s":[{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false},{"kg":12,"r":6,"f":false}],"note":""}]}];
+const LS='gym-sessions-v1';
+function loadAll(){const v=store.get(LS);if(Array.isArray(v))return v;store.set(LS,SEED);return SEED}
+function persist(arr){try{localStorage.setItem(LS,JSON.stringify(arr));return true}catch(e){return false}}
+db={collection:()=>({doc:id=>({set:async d=>{const a=loadAll().filter(x=>x.id!==id);a.push(d);if(!persist(a))throw{code:'quota_exceeded'};setData(a)},delete:async()=>{const a=loadAll().filter(x=>x.id!==id);persist(a);setData(a)}})})};
+setData(loadAll());
+const bk=t=>{$('bkmsg').textContent=t};
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(loadAll())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`palestra-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();bk('Backup scaricato.')};
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(loadAll()));bk('Backup copiato: incollalo in una nota o in una mail.')}catch(e){bk('Copia non riuscita, usa Scarica backup.')}};
+$('imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a)||!a.every(x=>x&&x.id&&Array.isArray(x.ex)))throw 0;persist(a);setData(a);bk(`Ripristinate ${a.length} sedute.`)}catch(e){bk('File non valido.')}ev.target.value=''};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
